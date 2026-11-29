@@ -1,0 +1,36 @@
+services:
+  db:
+    image: mariadb:11
+    container_name: appsec-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: roundcube
+      MYSQL_USER: roundcube
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  roundcube:
+    image: roundcube/roundcubemail:latest
+    container_name: appsec-roundcube
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8080:80"
+    environment:
+      ROUNDCUBE_DB_TYPE: mysql
+      ROUNDCUBE_DB_HOST: db
+      ROUNDCUBE_DB_NAME: roundcube
+      ROUNDCUBE_DB_USER: roundcube
+      ROUNDCUBE_DB_PASSWORD: ${DB_PASSWORD}
+
+volumes:
+  db_data:
