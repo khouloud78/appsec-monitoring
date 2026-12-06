@@ -17,7 +17,10 @@ services:
       retries: 5
 
   roundcube:
-    image: roundcube/roundcubemail:latest
+    build:
+      context: ./docker
+      dockerfile: Dockerfile
+    image: appsec-roundcube:local
     container_name: appsec-roundcube
     restart: unless-stopped
     depends_on:
